@@ -1,0 +1,110 @@
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define M 8
+#define N 7
+
+void print\_matrix(int A\[M]\[N]) {
+    for (int i = 0; i < M; i++) {
+        for (int j = 0; j < N; j++) {
+            printf("%4d", A\[i]\[j]);
+        }
+        printf("\\n");
+    }
+}
+
+void fill\_sorted(int A\[M]\[N]) {
+    for (int i = 0; i < M; i++) {
+        for (int j = 0; j < N; j++) {
+            A\[i]\[j] = (M - i) \* 10 + j;
+        }
+    }
+}
+
+void fill\_random(int A\[M]\[N]) {
+    for (int i = 0; i < M; i++) {
+        for (int j = 0; j < N; j++) {
+            A\[i]\[j] = rand() % 90 + 10;
+        }
+    }
+}
+
+void fill\_reverse(int A\[M]\[N]) {
+    for (int i = 0; i < M; i++) {
+        for (int j = 0; j < N; j++) {
+            A\[i]\[j] = (i + 1) \* 10 + j;
+        }
+    }
+}
+
+void shaker\_sort\_column(int A\[M]\[N], int col, long \*comparisons, long \*swaps) {
+    int left = 0;
+    int right = M - 1;
+    int last\_swap;
+
+    while (left < right) {
+        last\_swap = left;
+        for (int i = left; i < right; i++) {
+            (\*comparisons)++;
+            if (A\[i]\[col] < A\[i + 1]\[col]) {
+                int tmp = A\[i]\[col];
+                A\[i]\[col] = A\[i + 1]\[col];
+                A\[i + 1]\[col] = tmp;
+                (\*swaps)++;
+                last\_swap = i;
+            }
+        }
+        right = last\_swap;
+
+        if (left >= right) {
+            break;
+        }
+
+        last\_swap = right;
+        for (int i = right; i > left; i--) {
+            (\*comparisons)++;
+            if (A\[i - 1]\[col] < A\[i]\[col]) {
+                int tmp = A\[i - 1]\[col];
+                A\[i - 1]\[col] = A\[i]\[col];
+                A\[i]\[col] = tmp;
+                (\*swaps)++;
+                last\_swap = i;
+            }
+        }
+        left = last\_swap;
+    }
+}
+
+void run\_case(const char \*title, void (\*fill\_fn)(int\[M]\[N])) {
+    int A\[M]\[N];
+    long comparisons = 0;
+    long swaps = 0;
+
+    fill\_fn(A);
+
+    printf("=== %s ===\\n", title);
+    printf("Before sorting:\\n");
+    print\_matrix(A);
+
+    for (int j = 0; j < N; j++) {
+        shaker\_sort\_column(A, j, \&comparisons, \&swaps);
+    }
+
+    printf("After sorting (each column non-increasing):\\n");
+    print\_matrix(A);
+    printf("Comparisons: %ld, Swaps: %ld\\n\\n", comparisons, swaps);
+}
+
+int main(void) {
+    srand((unsigned)time(NULL));
+
+    run\_case("Test Case 1: Already Sorted Columns (Non-Increasing)", fill\_sorted);
+    run\_case("Test Case 2: Unsorted Columns (Random Numbers)", fill\_random);
+    run\_case("Test Case 3: Reverse-Sorted Columns (Ascending)", fill\_reverse);
+
+    return 0;
+}
+```
+
